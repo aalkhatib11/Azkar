@@ -81,8 +81,21 @@ function render(){
   L.append(d)});
  if(edit){const d=document.createElement("div");d.className="z";const t=document.createElement("textarea");t.placeholder="اكتب الذكر الجديد هنا";t.id="nt";
   const n=document.createElement("input");n.type="number";n.min=1;n.value=1;const l=document.createElement("label");l.textContent="عدد المرات";l.append(n);
-  d.append(t,l,btn("➕ إضافة ذكر",()=>{if(!t.value.trim())return;items.push({id:"u"+Date.now(),t:t.value.trim(),n:Math.max(1,parseInt(n.value)||1)});save();render()},"c"));A.append(d)}
+  d.append(t,l,btn("➕ إضافة ذكر",()=>{if(!t.value.trim())return;items.push({id:"u"+Date.now(),t:t.value.trim(),n:Math.max(1,parseInt(n.value)||1)});save();render()},"c"));A.append(d);tools(A)}
 }
+function tools(A){const d=document.createElement("div");d.className="z";
+ const json=()=>JSON.stringify({morning:data.morning,evening:data.evening},null,1);
+ const out=document.createElement("textarea");out.readOnly=true;out.hidden=true;
+ d.append(btn("📋 نسخ قائمتي",()=>{out.value=json();out.hidden=false;out.select();
+  navigator.clipboard.writeText(out.value).then(()=>status("✓ تم النسخ"),()=>status("انسخ النص من المربع يدويًا"))},"c"));
+ if(!window.claude){d.append(btn("💾 حفظ ملف azkar.json",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json()],{type:"application/json"}));a.download="azkar.json";a.click()},"c"));
+  const l=document.createElement("label");l.textContent="استيراد ملف";const f=document.createElement("input");f.type="file";f.accept=".json,application/json";
+  f.onchange=async()=>{try{const j=JSON.parse(await f.files[0].text());
+    for(const k of["morning","evening"])if(!Array.isArray(j[k])||!j[k].every(x=>x&&typeof x.t=="string"&&x.id&&x.n>0))throw 0;
+    d.append(btn("تأكيد استبدال القائمة الحالية؟",()=>{const cur=tab;for(const k of["morning","evening"]){data[k]=j[k];tab=k;save()}tab=cur;render()},"c on"))
+   }catch(e){status("⚠️ الملف غير صالح")}};
+  l.append(f);d.append(l)}
+ d.append(out);A.append(d)}
 $("tm").onclick=()=>{tab="morning";armed=null;render()};
 $("te").onclick=()=>{tab="evening";armed=null;render()};
 $("ed").onclick=()=>{if(!ready)return;edit=!edit;armed=null;render()};
